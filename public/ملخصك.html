@@ -1,0 +1,56 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ملخصك</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f6;--card:#fff;--ink:#10231f;--main:#0f766e;--on:#fff;--sun:#ffc83d;--mute:#5b6f6a;--line:#d5e2de}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1a18;--card:#132825;--ink:#ecf7f4;--main:#2dd4bf;--on:#06201c;--mute:#9bb8b1;--line:#27453f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Alexandria,Tahoma,sans-serif}
+main{max-width:760px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center}
+b.logo{font-size:1.5rem;font-weight:800;color:var(--main)}b.logo:after{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--sun);margin-inline-start:6px}
+h1{text-align:center;font-size:clamp(2rem,7vw,3.2rem);font-weight:800;line-height:1.4;margin:40px 0 24px}
+.panel{background:var(--card);border-radius:24px;padding:20px;border:1px solid var(--line);box-shadow:0 20px 50px -30px #0f766e88}
+input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 14px;width:100%}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#goal{font-size:1.25rem;padding:18px 20px;border:2px solid var(--main)}
+button{cursor:pointer;width:auto;border-radius:99px}#go{background:var(--main);color:var(--on);border:0;width:100%;margin-top:18px;padding:15px;font-weight:700;font-size:1.1rem}#go:disabled{opacity:.6;cursor:wait}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}label{font-size:.85rem;color:var(--mute)}
+#status{text-align:center;color:var(--mute);overflow-wrap:anywhere}
+article{background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--sun);border-radius:16px;padding:20px;margin:16px 0}
+article h3{margin:0 0 4px}article small{color:var(--mute)}a{display:inline-block;background:var(--main);color:var(--on);text-decoration:none;border-radius:99px;padding:8px 22px;font-weight:700}
+ol li{margin-bottom:14px}ol li::marker{color:var(--main);font-weight:800}
+</style></head><body><main>
+<header><b class="logo" id="logo">ملخصك</b><button id="lang">English</button></header>
+<h1 data-t="h"></h1>
+<div class="panel">
+<input id="goal">
+<div class="grid">
+<label><span data-t="level"></span><select id="level"></select></label>
+<label><span data-t="teach"></span><select id="teach"></select></label>
+<label><span data-t="price"></span><select id="price"></select></label>
+<label><span data-t="hours"></span><input id="hours" type="number" min="1" max="80" value="5"></label>
+</div>
+<div class="grid"><label><span data-t="final"></span><input id="final"></label></div>
+<button id="go" data-t="go"></button>
+</div>
+<p id="status" role="status"></p><div id="out"></div>
+</main><script>
+const T={ar:{h:'عايز تتعلم إيه؟',ph:'مثلا: أتعلم بايثون',level:'مستواك',teach:'لغة الشرح',price:'السعر',hours:'ساعات في الأسبوع',final:'هدفك النهائي',go:'ابحث عن أحسن طريقة',levels:['مبتدئ','متوسط','متقدم'],teachs:['العربية','الإنجليزية','الاتنين'],prices:['مجاني','مدفوع','أي حاجة'],wait:'بندور على الإنترنت ونقارن… ممكن ياخد دقيقة',none:'ملقيناش روابط شغالة، جرب تاني',map:'خطة التعلم',open:'افتح المصدر',pros:'المميزات',cons:'العيوب',why:'ليه اخترناه',checked:'آخر تحقق',err:'حصلت مشكلة: '},
+en:{h:'What do you want to learn?',ph:'e.g. learn Python',level:'Your level',teach:'Teaching language',price:'Price',hours:'Hours per week',final:'Final goal',go:'Find the best way',levels:['Beginner','Intermediate','Advanced'],teachs:['Arabic','English','Both'],prices:['Free','Paid','Any'],wait:'Searching the web and comparing… may take a minute',none:'No working links found, try again',map:'Learning roadmap',open:'Open resource',pros:'Pros',cons:'Cons',why:'Why we chose it',checked:'Last checked',err:'Something went wrong: '}};
+let l='ar';const $=id=>document.getElementById(id);
+function paint(){const t=T[l];document.documentElement.lang=l;document.documentElement.dir=l=='ar'?'rtl':'ltr';
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('goal').placeholder=t.ph;$('goal').ariaLabel=t.h;
+for(const k of['level','teach','price']){const s=$(k),i=Math.max(s.selectedIndex,0);s.replaceChildren(...t[k+'s'].map(v=>new Option(v)));s.selectedIndex=i}
+$('lang').textContent=l=='ar'?'English':'العربية';$('logo').textContent=l=='ar'?'ملخصك':'Molakhasak'}
+$('lang').onclick=()=>{l=l=='ar'?'en':'ar';paint();$('out').replaceChildren();$('status').textContent=''};
+const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
+$('go').onclick=async()=>{const t=T[l];if(!$('goal').value.trim())return $('goal').focus();
+$('go').disabled=true;$('out').replaceChildren();$('status').textContent=t.wait;
+try{const q={ui:l};for(const k of['goal','level','teach','price','hours','final'])q[k]=$(k).value;
+const d=await(await fetch('/api/search',{method:'POST',body:JSON.stringify(q)})).json();if(d.error)throw Error(d.error);
+$('status').textContent=d.results.length?t.checked+': '+d.checked:t.none;
+for(const r of d.results){const a=el('article');a.append(el('h3',r.title),el('small',[r.source,r.price,r.duration,r.level,r.rating].filter(Boolean).join(' | ')),
+el('p',t.why+': '+r.why),el('p',t.pros+': '+[].concat(r.pros).join(l=='ar'?'، ':', ')),el('p',t.cons+': '+[].concat(r.cons).join(l=='ar'?'، ':', ')));
+const x=el('a',t.open);x.href=r.url;x.target='_blank';x.rel='noopener';a.append(x);$('out').append(a)}
+if(d.results.length){const o=el('ol');for(const s of d.roadmap){const i=el('li');i.append(el('strong',s.step+' ('+s.time+')'),el('div',s.details));o.append(i)}$('out').append(el('h2',t.map),o)}
+}catch(e){$('status').textContent=t.err+e.message}$('go').disabled=false};
+paint();
+</script></body></html>
